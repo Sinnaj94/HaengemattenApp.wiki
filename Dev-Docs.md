@@ -7,6 +7,7 @@ bla
 * Ruby on Rails
 * PostgreSQL
 * Google Maps
+* Bootstrap 3, jQuery
 
 ## Datenmodell ##
 
@@ -189,6 +190,30 @@ bla
 ***
 
 ** Frontend **
+
+* add Bootstrap 3
+  add to Gemfile
+      # Use Bootstrap 3
+      gem 'jquery-rails', '~> 4.3.1'
+      gem 'bootstrap-sass', '~> 3.4.0'   # has now sassc
+      # !!! don't use gem 'bootstrap', '~> 4.1.3'
+
+  create app\assets\stylesheets\style.scss
+      @import "bootstrap-sprockets";
+      @import "bootstrap";
+
+  link the new stylesheet in app\assets\stylesheets\application.css (delete all other entries)
+      /*
+       *= require style
+       *= require_self
+      */
+
+  add to app\assets\javascripts\application.js (beginning)
+      //= require jquery3
+      //= require bootstrap-sprockets
+
+  include bootstrap stylesheet in app\views\layouts\applicationhtml.erb
+      <%= stylesheet_link_tag href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" %>
 
 * link to Site list (from Home)
   in app\views\home\index.html.erb
