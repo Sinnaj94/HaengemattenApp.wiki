@@ -5,7 +5,7 @@ bla
 
 ## Technologien / Frameworks ##
 * Ruby on Rails
-* PostgreSQL
+* ~~PostgreSQL~~
 * Google Maps
 * Bootstrap 3, jQuery
 
