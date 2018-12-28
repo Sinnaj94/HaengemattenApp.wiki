@@ -10,6 +10,7 @@ bla
 * Bootstrap 3, jQuery
 
 ## Datenmodell ##
+![ER Diagram](images/erd.png)
 
 ## Umsetzung
 [Link to Rails Documentation (Laura)](Dev-Rails-Laura)
