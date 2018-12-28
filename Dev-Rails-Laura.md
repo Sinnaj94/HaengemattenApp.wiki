@@ -1,7 +1,7 @@
 # Rails-Doku #
 
 ## General ##
-* generate home controller
+* **generate home controller**
 ```
       $ bin/rails generate controller Home index
         create  app/controllers/home_controller.rb
@@ -21,9 +21,9 @@
         create      app/assets/stylesheets/home.scss
 ```
 
-* create app/assets/javascripts/application.js
-* Routes
-	Open the file config/routes.rb in your editor.
+* **create app/assets/javascripts/application.js**
+* **Routes**
+	Open the file *config/routes.rb* in your editor.
 
       Rails.application.routes.draw do
   		get 'home/index'
@@ -43,7 +43,7 @@
 
 
 
-* photo upload -> use ActiveStorage (see https://guides.rubyonrails.org/active_storage_overview.html)
+* **photo upload -> use ActiveStorage** (see https://guides.rubyonrails.org/active_storage_overview.html)
       
       $ rails active_storage:install
       $ bin/rails db:migrate
@@ -56,7 +56,7 @@
 
 ## Data model ##
 
-* add Site
+* **add Site**
 
       $ rails g scaffold Site name:string description:text longitude:float latitude:float
       invoke  active_record
@@ -97,14 +97,14 @@
       
       $ rake db:migrate
       
-* add Site validations
-  open app\models\site.rb and enter
+* **add Site validations**
+  open *app\models\site.rb* and enter
 
       class Site < ApplicationRecord
         validates :name, presence: true
       end
 
-* add Rating
+* **add Rating**
 
       $ rails g scaffold Review rating:integer comment:text site:references
       invoke  active_record
@@ -145,8 +145,8 @@
       
       $ rake db:migrate
       
-* add Review validations
-  open app\models\review.erb and enter
+* **add Review validations**
+  open *app\models\review.erb* and enter
 
       class Review < ApplicationRecord
         validates :rating, numericality: { only_integer: true, 
@@ -154,22 +154,22 @@
                                            less_than_or_equal_to: 5}
         ...
 
-* link Review to Site
-  open app\models\review.rb and enter (should be already there)
+* **link Review to Site**
+  open *app\models\review.rb* and enter (should be already there)
 
       class Review < ApplicationRecord
         belongs_to :site
         validates ...
         
-  open app\models\site.rb and enter
+  open *app\models\site.rb* and enter
 
       class Site < ApplicationRecord
         has_many :reviews, dependent: :destroy	# important for cascading operations
         validates ...
 
       
-* Seed Tables
- enter in db\seed.rb:
+* **Seed Tables**
+ enter in *db\seed.rb*:
 
       Review.delete_all
       Site.delete_all
@@ -188,48 +188,48 @@
 
 ## Frontend ##
 
-* add Bootstrap 3
-  add to Gemfile
+* **add Bootstrap 3**
+  add to *Gemfile*
 
       # Use Bootstrap 3
       gem 'jquery-rails', '~> 4.3.1'
       gem 'bootstrap-sass', '~> 3.4.0'   # has now sassc
       # !!! don't use gem 'bootstrap', '~> 4.1.3'
 
-  create app\assets\stylesheets\style.scss and enter
+  create *app\assets\stylesheets\style.scss* and enter
 
       @import "bootstrap-sprockets";
       @import "bootstrap";
 
-  link the new stylesheet in app\assets\stylesheets\application.css (delete all other entries)
+  link the new stylesheet in *app\assets\stylesheets\application.css* (delete all other entries)
 
       /*
        *= require style
        *= require_self
       */
 
-  add to app\assets\javascripts\application.js (beginning)
+  add to *app\assets\javascripts\application.js* (beginning)
 
       //= require jquery3
       //= require bootstrap-sprockets
 
-  include bootstrap stylesheet in app\views\layouts\applicationhtml.erb
+  include bootstrap stylesheet in *app\views\layouts\applicationhtml.erb*
 
       <%= stylesheet_link_tag href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" %>
 
-* link to Site list (from Home)
-  in app\views\home\index.html.erb
+* **link to Site list (from Home)**
+  in *app\views\home\index.html.erb*
 
       <%= link_to 'Liste der Hängematten', controller: 'sites' %>
 
-* use glyphs (show rating as stars and links as pics)
-  open app/models/review.erb and add (bottom)
+* **use glyphs** (show rating as stars and links as pics)
+  open *app/models/review.erb* and add (bottom)
 
         def blank_stars
 	      5 - rating.to_i
         end
 
-  in app/views/reviews/index.html.erb
+  in *app/views/reviews/index.html.erb*
 
       <tbody>
         <% @reviews.each do |review| %>
@@ -252,8 +252,8 @@
         <% end %>
       </tbody>
 
-* add Filter to Review List
-  in app\controllers\review_controller.rb
+* **add Filter to Review List**
+  in *app\controllers\review_controller.rb*
 
       def index
         if params[:site].blank?
@@ -278,43 +278,44 @@
 
       before_action :set_sitesref, only: [:index, :destroy]
 
-  in app\views\reviews\index.html.erb
+  in *app\views\reviews\index.html.erb*
 
       Filter: <%= link_to 'All', reviews_path %>
               <% @sitesref.find_each do |site| %>
 				<%= link_to site.name, reviews_path(site: site.name) %>
 			  <% end %>
 
-* show site info with reviews
-  add to app\views\reviews\index.html.erb or show.html.erb
+* **show site info with reviews**
+  add to *app\views\reviews\index.html.erb* or *show.html.erb*,
+  e.g.:
 
       <%= @review.site_id %>
       <%= @review.site.name %>
       <%= @review.site_name %>     # after delegate in model (see below)
 
-  in app\models\review.rb
+  in *app\models\review.rb*
 
       delegate :name, :to => :site, :prefix => true    #-> @review.site_name
 
-* link from review to site
+* **link from review to site**
   (because of join in reviews controller, @review contains now also the corresponding site object -> can be directly accessed via review.site and used as route)
 
-  in app\views\reviews\index.html.erb
+  in *app\views\reviews\index.html.erb*
 
       <%= link_to review.site.name, review.site %>
 
-  in app\views\reviews\show.html.erb
+  in *app\views\reviews\show.html.erb*
 
       <%= link_to @review.site_name, sites_path(id: @review.site_id) %>
 
-* show ratings in site views
-  in app\controller\sites_controller.rb
+* **show ratings in site views**
+  in *app\controller\sites_controller.rb*
 
       def show
         @reviews = Review.where(site_id: @site.id).order("created_at DESC")
       end
 
-  in app\views\sites\show.html.erb
+  in *app\views\sites\show.html.erb*
 
       <% @reviews.each do |review| %>
         <% review.rating %>
