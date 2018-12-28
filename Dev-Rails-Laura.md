@@ -304,12 +304,20 @@
 
       <%= link_to review.site.name, review.site %>
 
+  in *app\controllers\reviews_controller.rb*
+
+      def show
+	    @review = Review.joins(:site).includes(:site).find(params[:id])
+      end
+
+  do not forget to remove :show from before_action :set_review (at the top of the file)
+
   in *app\views\reviews\show.html.erb*
 
-      <%= link_to @review.site_name, sites_path(id: @review.site_id) %>
+      <%= link_to @review.site.name, @review.site %>
 
 * **show ratings in site views**
-  in *app\controller\sites_controller.rb*
+  in *app\controllers\sites_controller.rb*
 
       def show
         @reviews = Review.where(site_id: @site.id).order("created_at DESC")
