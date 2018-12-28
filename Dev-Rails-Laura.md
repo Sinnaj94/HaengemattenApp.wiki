@@ -1,6 +1,6 @@
 # Rails-Doku #
 
-** General **
+## General ##
 * generate home controller
 ```
       $ bin/rails generate controller Home index
@@ -44,17 +44,20 @@
 
 
 * photo upload -> use ActiveStorage (see https://guides.rubyonrails.org/active_storage_overview.html)
+      
       $ rails active_storage:install
       $ bin/rails db:migrate
 
 * Exkurs: Change File endings to LF
+      
       $ find . -type f -exec dos2unix {} \;
       
 ***
 
-** Data model **
+## Data model ##
 
 * add Site
+
       $ rails g scaffold Site name:string description:text longitude:float latitude:float
       invoke  active_record
       create    db/migrate/20181223003131_create_sites.rb
@@ -96,11 +99,13 @@
       
 * add Site validations
   open app\models\site.rb and enter
+
       class Site < ApplicationRecord
         validates :name, presence: true
       end
 
 * add Rating
+
       $ rails g scaffold Review rating:integer comment:text site:references
       invoke  active_record
       create    db/migrate/20181222180638_create_reviews.rb
@@ -142,6 +147,7 @@
       
 * add Review validations
   open app\models\review.erb and enter
+
       class Review < ApplicationRecord
         validates :rating, numericality: { only_integer: true, 
                                            greater_than_or_equal_to: 1, 
@@ -150,11 +156,13 @@
 
 * link Review to Site
   open app\models\review.rb and enter (should be already there)
+
       class Review < ApplicationRecord
         belongs_to :site
         validates ...
         
   open app\models\site.rb and enter
+
       class Site < ApplicationRecord
         has_many :reviews, dependent: :destroy	# important for cascading operations
         validates ...
@@ -162,6 +170,7 @@
       
 * Seed Tables
  enter in db\seed.rb:
+
       Review.delete_all
       Site.delete_all
       
@@ -171,48 +180,57 @@
       ...
        
  seed
+
       $ rake db:seed
 
 
 ***
 
-** Frontend **
+## Frontend ##
 
 * add Bootstrap 3
   add to Gemfile
+
       # Use Bootstrap 3
       gem 'jquery-rails', '~> 4.3.1'
       gem 'bootstrap-sass', '~> 3.4.0'   # has now sassc
       # !!! don't use gem 'bootstrap', '~> 4.1.3'
 
-  create app\assets\stylesheets\style.scss
+  create app\assets\stylesheets\style.scss and enter
+
       @import "bootstrap-sprockets";
       @import "bootstrap";
 
   link the new stylesheet in app\assets\stylesheets\application.css (delete all other entries)
+
       /*
        *= require style
        *= require_self
       */
 
   add to app\assets\javascripts\application.js (beginning)
+
       //= require jquery3
       //= require bootstrap-sprockets
 
   include bootstrap stylesheet in app\views\layouts\applicationhtml.erb
+
       <%= stylesheet_link_tag href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" %>
 
 * link to Site list (from Home)
   in app\views\home\index.html.erb
+
       <%= link_to 'Liste der Hängematten', controller: 'sites' %>
 
 * use glyphs (show rating as stars and links as pics)
   open app/models/review.erb and add (bottom)
+
         def blank_stars
 	      5 - rating.to_i
         end
 
   in app/views/reviews/index.html.erb
+
       <tbody>
         <% @reviews.each do |review| %>
         <tr>
@@ -236,6 +254,7 @@
 
 * add Filter to Review List
   in app\controllers\review_controller.rb
+
       def index
         if params[:site].blank?
 		  @reviews = Review.all.order("created_at DESC")
@@ -246,21 +265,25 @@
       end
 
   in app\views\reviews\index.html.erb
+
       Filter: <% Site.all.each do |site| %> 
 				<%= link_to site.name, reviews_path(site: site.name) %>
 			  <% end %>
 
 * show site info with reviews
   add to app\views\reviews\index.html.erb or show.html.erb
+
       <%= @review.site_id %>
       <%= @review.site.name %>
       <%= @review.site_name %>     # after delegate in model (see below)
 
   in app\models\review.rb
+
       delegate :name, :to => :site, :prefix => true    #-> @review.site_name
 
 * link from review to site
   app\controllers\sites_controller.rb
+
       def index
         if params[:id].blank?
           @sites = Site.all
@@ -272,17 +295,22 @@
       end
 
   in app\views\reviews\index.html.erb
+
       <%= link_to review.site.name, sites_path(id: review.site_id) %>
+
   in app\views\reviews\show.html.erb
+
       <%= link_to @review.site_name, sites_path(id: @review.site_id) %>
 
 * show ratings in site views
   in app\controller\sites_controller.rb
+
       def show
         @reviews = Review.where(site_id: @site.id).order("created_at DESC")
       end
 
   in app\views\sites\show.html.erb
+
       <% @reviews.each do |review| %>
         <% review.rating %>
         <%= review.comment %></li>
