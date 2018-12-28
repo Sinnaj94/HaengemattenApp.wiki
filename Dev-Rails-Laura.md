@@ -257,16 +257,31 @@
 
       def index
         if params[:site].blank?
-		  @reviews = Review.all.order("created_at DESC")
+		  # get all reviews and their corresponding sites and order them descending
+		  @reviews = Review.joins(:site).order(created_at: :desc).includes(:site)
 	    else
-		  @site_id = Site.find_by(name: params[:site]).id
-		  @reviews = Review.where(site_id: @site_id).order("created_at DESC")
+		  # get all reviews which belong to site name in parameter, order them descending and also get corresponding site
+		  @reviews = Review.joins(:site).where( sites: { name: params[:site] }).order(created_at: :desc).includes(:site)
 	    end
       end
 
+  Since reviews and sites must be both queried, it is better to use JOIN -> one query instead of two
+
+  create new routine (somewhere at the end)
+
+      # load all sites that are referenced by reviews for use in filter
+	  def set_sitesref
+        @sitesref = Site.joins(:reviews).group('name')
+      end
+
+  set routine load (at beginning)
+
+      before_action :set_sitesref, only: [:index, :destroy]
+
   in app\views\reviews\index.html.erb
 
-      Filter: <% Site.all.each do |site| %> 
+      Filter: <%= link_to 'All', reviews_path %>
+              <% @sitesref.find_each do |site| %>
 				<%= link_to site.name, reviews_path(site: site.name) %>
 			  <% end %>
 
@@ -282,21 +297,11 @@
       delegate :name, :to => :site, :prefix => true    #-> @review.site_name
 
 * link from review to site
-  app\controllers\sites_controller.rb
-
-      def index
-        if params[:id].blank?
-          @sites = Site.all
-	    else
-	      # workaround for links to sites from reviews
-	      @site = Site.find(params[:id])
-	      redirect_to @site
-	    end
-      end
+  (because of join in reviews controller, @review contains now also the corresponding site object -> can be directly accessed via review.site and used as route)
 
   in app\views\reviews\index.html.erb
 
-      <%= link_to review.site.name, sites_path(id: review.site_id) %>
+      <%= link_to review.site.name, review.site %>
 
   in app\views\reviews\show.html.erb
 
