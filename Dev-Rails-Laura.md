@@ -41,13 +41,6 @@
       update_rails_disk_service PUT    /rails/active_storage/disk/:encoded_token(.:format) active_storage/disk#update
       rails_direct_uploads POST   /rails/active_storage/direct_uploads(.:format) active_storage/direct_uploads#create
 
-
-
-* **photo upload -> use ActiveStorage** (see https://guides.rubyonrails.org/active_storage_overview.html)
-      
-      $ rails active_storage:install
-      $ bin/rails db:migrate
-
 * **Remove jBuilder**
   in *Gemfile* remove gem 'jbuilder'
   
@@ -220,7 +213,7 @@
 	
 		if @site.update(site_params)
 		..
-		
+
 	  # eager loading and reducing sql queries
 	  def set_site
 		@site = Site.joins(:sizes).includes(:sizes).find(params[:id])
@@ -256,6 +249,60 @@
       $ rake db:seed
 
 
+***
+
+## Image Upload ##
+
+For the image attachments Rails' ActiveStorage will be used (see https://guides.rubyonrails.org/active_storage_overview.html).
+
+* **activate ActiveStorage**
+      
+      $ rails active_storage:install
+      $ rails db:migrate
+	  
+  **Important:** If image upload is not working later, it may help to delete the files *config\master.key* and
+  *config\credentials.yml.enc* and run
+  
+	  $ rails credentials:edit
+
+* **add image attachments**
+  in *app\models\site.rb*
+  
+	  has_many_attached :images
+	  
+  in *app\controllers\sites_controller.rb* change functions
+  
+	  #whitelist parameters
+	  def site_params
+		params.require(:site).permit(:name, :description, :longitude, :latitude, images: [])
+      end
+
+  in *app\views\sites\_form.html.erb*
+  
+	  <div class="field">  
+		<%= form.label :images %>
+		  <% if @site.images.attached? %>
+			<p>
+				<strong>Images:</strong>
+				<% @site.images.each do |image| %>
+					<%= image_tag(image) %>
+				<% end %>
+			</p>
+		  <% end %>
+		<%= form.file_field :images, multiple: true %>
+	  </div>
+
+* **seed images**
+  save a sample image (e.g. *avatar.png*) to *app\assets\images*
+  
+  change *db\seed.rb*
+
+	  # delete all attachments
+	  ActiveStorage::Attachment.all.each { |attachment| attachment.purge }
+	  
+	  # add attachment to site
+	  site1.images.attach(io: File.open('app/assets/images/avatar.png'), filename: 'avatar.png', content_type: 'image/png')
+	  
 ***
 
 ## Frontend ##
@@ -414,8 +461,36 @@
   in *app\views\sites\index.html.erb* and *app\views\sites\index.html.erb* add
 	  `<%= site.reviews.size %>` or
 	  `<%= @site.reviews.size %>`
-	  
+
 * **show sizes in sites list**
   in *app\views\sites\index.html.erb* and *app\views\sites\show.html.erb* add
 	  
 	  <%= site.sizes.map(&:name).join(', ') %>
+
+* **show attached images**
+  in *app\views\sites\show.html.erb* add
+  
+	  <% if @site.images.attached? %>
+		<p>
+		  <strong>Images:</strong>
+			<% @site.images.each do |image| %>
+			  <%= image_tag(image) %>
+			<% end %>
+		</p>
+	  <% end %>
+
+* **add image resizing**
+  Note: Image Magick must be installed on the system
+  
+  in *Gemfile* add
+  
+	  # Use ActiveStorage variant
+	  gem 'mini_magick', '~> 4.8'
+
+  install gems
+
+	  $ bundle install
+
+  in *app\views\sites\show.html.erb* or *app\views\sites\_form.html.erb* add
+  
+	  <%= image_tag image.variant(resize: "100x100") %>
