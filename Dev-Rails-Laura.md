@@ -48,6 +48,11 @@
       $ rails active_storage:install
       $ bin/rails db:migrate
 
+* **Remove jBuilder**
+  in *Gemfile* remove gem 'jbuilder'
+  
+	  $ bundle
+
 * Exkurs: Change File endings to LF
       
       $ find . -type f -exec dos2unix {} \;
@@ -90,10 +95,6 @@
       invoke    helper
       create      app/helpers/sites_helper.rb
       invoke      test_unit
-      invoke    jbuilder
-      create      app/views/sites/index.json.jbuilder
-      create      app/views/sites/show.json.jbuilder
-      create      app/views/sites/_site.json.jbuilder
       invoke  assets
       invoke    coffee
       create      app/assets/javascripts/sites.coffee
@@ -138,10 +139,6 @@
       invoke    helper
       create      app/helpers/reviews_helper.rb
       invoke      test_unit
-      invoke    jbuilder
-      create      app/views/reviews/index.json.jbuilder
-      create      app/views/reviews/show.json.jbuilder
-      create      app/views/reviews/_review.json.jbuilder
       invoke  assets
       invoke    coffee
       create      app/assets/javascripts/reviews.coffee
