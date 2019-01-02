@@ -172,15 +172,82 @@
         has_many :reviews, dependent: :destroy	# important for cascading operations
         validates ...
 
-      
+* **add Sizes** and **build HABTM relationship**
+
+	  $ rails g scaffold Size name:string status text:text
+      invoke ...
+
+  since we don't need them, **remove all** sizes views, assets and helpers
+  (only the model, the controller, the migration file and test helpers should remain)
+  
+  remove the ressource 'size' from *config\routes.rb*
+  
+  in *app\models\site.rb* add
+	  
+	  has_and_belongs_to_many :sizes
+	  
+  open *app\models\size.rb* and input
+	  
+	  class Size < ApplicationRecord
+		has_and_belongs_to_many :sites
+	  end
+
+  create a new table, that links sites and sizes
+  open the newly scaffolded migration file and add (below the other table creation)
+
+	  create_table :sites_sizes, id: false do |t|
+        t.belongs_to :site, index: true
+		t.belongs_to :size, index: true
+      end
+	  
+  run `$rails db:migrate`
+  
+* teach sites controller and views to handle sizes
+
+  in *app\controllers\sites_controller.rb* 
+	  
+	  def create
+		@site = Site.new(site_params)
+		sizesgroup = Size.find params[:site][:size_ids]
+		@site.sizes = sizesgroup
+	  
+		if @site.save
+		...
+	  
+	  def update
+		sizesgroup = Size.find params[:site][:size_ids]
+		@site.sizes = sizesgroup
+	
+		if @site.update(site_params)
+		..
+		
+	  # eager loading and reducing sql queries
+	  def set_site
+		@site = Site.joins(:sizes).includes(:sizes).find(params[:id])
+      end
+
+  in *app\views\sites\_form.html.erb*
+
+	  <div class="field">
+		<%= form.label :sizes %>
+		<%= collection_select(:site, :size_ids, Size.all, :id, :name, { include_hidden: false }, { :multiple => true } )%>
+	  </div>
+  
+     
 * **Seed Tables**
  enter in *db\seed.rb*:
 
       Review.delete_all
       Site.delete_all
+	  Size.delete_all
       
+	  sizes = Size.create(name: 'small', text: '2-3 m')
+	  sizem = Size.create(name: 'medium', text: '4-5 m')
+	  sizel = Size.create(name: 'large', text: '6+ m')
       site1 = Site.create(name: 'Stadtpark', description: 'abca', latitude: '1.234', longitude: '19.234')
       ...
+	  site1.sizes << [sizes, sizem]
+	  ...
       Review.create(rating: 3, comment: 'schon okay da...', site_id: site1.id)
       ...
        
@@ -347,3 +414,8 @@
   in *app\views\sites\index.html.erb* and *app\views\sites\index.html.erb* add
 	  `<%= site.reviews.size %>` or
 	  `<%= @site.reviews.size %>`
+	  
+* **show sizes in sites list**
+  in *app\views\sites\index.html.erb* and *app\views\sites\show.html.erb* add
+	  
+	  <%= site.sizes.map(&:name).join(', ') %>
