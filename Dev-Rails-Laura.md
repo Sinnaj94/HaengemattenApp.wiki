@@ -302,6 +302,73 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  
 	  # add attachment to site
 	  site1.images.attach(io: File.open('app/assets/images/avatar.png'), filename: 'avatar.png', content_type: 'image/png')
+
+* **allow deletion of single images**
+  see https://matias.svbtle.com/rails-droplets-2-using-activestorage-for-has-many-attached-images-with-nested-forms-and-deletion-part-1
+  
+  in *app\models\site.rb* add the following three blocks
+
+	  # We need to nest on :images_attachments since :images
+	  # is a proxy object that, as of today, doesn't support that behavior.
+	  accepts_nested_attributes_for :images_attachments, allow_destroy: true
+  
+	  # The above method will auto-delete images_attachments.
+	  # We need to make sure that the associated blobs get asynchronously purged.
+	  before_update :purge_blobs
+  
+	  # The post form in our views has a checkbox that marks
+	  # images_attachments for destruction. We can check if
+	  # they're marked with `marked_for_destruction?` and
+	  # delete their associated blobs.
+	  def purge_blobs
+		images_attachments.each do |image_attachment|
+		  if image_attachment.marked_for_destruction?
+			image_attachment.blob.purge_later
+		  end
+		end
+	  end
+
+  in *app\controllers\sites_controller.rb* adjust the following functions
+	  def update
+		sizesgroup = Size.find params[:site][:size_ids]
+		@site.sizes = sizesgroup
+	
+		# We use an atomic transaction so that we can rollback
+		# the update if anything goes wrong.
+		Site.transaction do
+		  if @site.update(site_params)
+			# Avoid passing a nil value to `attach` since it'll raise
+			# a 'Blob must exist' validation error.
+			if params[:site][:images]
+			  # As of today, we cannot attach an
+			  # associated file without saving. It'll always
+			  # call `create!`. This might change soon.
+			  @site.images.attach(params[:site][:images])
+			end
+		  end
+		end
+
+		if @site.errors.none?
+		...
+
+	  def site_params
+		params.require(:site).permit(:name, :description, :longitude, :latitude, :images, images_attachments_attributes: [:id, :_destroy])
+      end
+
+  in *app\views\sites\_form.html.erb*
+
+	  <% if @site.images.attached? %>
+		<p>
+			<% @site.images.each do |image| %>
+				<%= image_tag image.variant(resize: "100x100") %>
+				<% #note: nesting on :images_attachments, not :images %>
+				<%= form.fields_for :images_attachments, image do |fields| %>
+					<!-- <% #If checked it marks the image_attachment for destruction. %> -->
+					delete: <%= fields.check_box :_destroy %>
+				<% end %>
+			<% end %>
+		</p>
+	  <% end %>
 	  
 ***
 
