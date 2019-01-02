@@ -60,11 +60,13 @@
 	  
   and add precision (15) and scale (13) in the migration file
   
-	  add_column :sites, :latitude, :decimal, precision: 15, scale: 13
+      add_column :sites, :latitude, :decimal, precision: 15, scale: 13
       add_column :sites, :longitude, :decimal, precision: 15, scale: 13
 
   or (directly)  
-	  $ rails g scaffold Site name:string description:text longitude:decimal{15.13} latitude:decimal{15.13}
+
+      $ rails g scaffold Site name:string description:text longitude:decimal{15.13} latitude:decimal{15.13}
+
       invoke  active_record
       create    db/migrate/20181223003131_create_sites.rb
       create    app/models/site.rb
@@ -185,7 +187,8 @@
 		has_and_belongs_to_many :sites
 	  end
 
-  create a new table, that links sites and sizes
+  create a new table, that links sites and sizes:
+
   open the newly scaffolded migration file and add (below the other table creation)
 
 	  create_table :sites_sizes, id: false do |t|
@@ -293,6 +296,7 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  </div>
 
 * **seed images**
+
   save a sample image (e.g. *avatar.png*) to *app\assets\images*
   
   change *db\seed.rb*
@@ -304,6 +308,7 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  site1.images.attach(io: File.open('app/assets/images/avatar.png'), filename: 'avatar.png', content_type: 'image/png')
 
 * **allow deletion of single images**
+
   see https://matias.svbtle.com/rails-droplets-2-using-activestorage-for-has-many-attached-images-with-nested-forms-and-deletion-part-1
   
   in *app\models\site.rb* add the following three blocks
@@ -329,6 +334,7 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  end
 
   in *app\controllers\sites_controller.rb* adjust the following functions
+
 	  def update
 		sizesgroup = Size.find params[:site][:size_ids]
 		@site.sizes = sizesgroup
@@ -530,11 +536,13 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  `<%= @site.reviews.size %>`
 
 * **show sizes in sites list**
+
   in *app\views\sites\index.html.erb* and *app\views\sites\show.html.erb* add
 	  
 	  <%= site.sizes.map(&:name).join(', ') %>
 
 * **show attached images**
+
   in *app\views\sites\show.html.erb* add
   
 	  <% if @site.images.attached? %>
@@ -547,7 +555,8 @@ For the image attachments Rails' ActiveStorage will be used (see https://guides.
 	  <% end %>
 
 * **add image resizing**
-  Note: Image Magick must be installed on the system
+
+  **Note: Image Magick must be installed on the system**
   
   in *Gemfile* add
   
