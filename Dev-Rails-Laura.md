@@ -329,3 +329,16 @@
         <% review.rating %>
         <%= review.comment %></li>
       <% end %>
+
+* **add review counter to site**
+
+	  $ rails generate migration AddReviewsCountToSites reviews_count:integer
+	  $ rails db:migrate
+
+  open *app\models\review.rb* and change the 'belongs_to' line
+  
+	  belongs_to :site, counter_cache: true
+	  
+  in *app\views\sites\index.html.erb* and *app\views\sites\index.html.erb* add
+	  `<%= site.reviews.size %>` or
+	  `<%= @site.reviews.size %>`
