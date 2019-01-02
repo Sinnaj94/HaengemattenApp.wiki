@@ -58,7 +58,15 @@
 
 * **add Site**
 
-      $ rails g scaffold Site name:string description:text longitude:float latitude:float
+      $ rails g scaffold Site name:string description:text longitude:decimal latitude:decimal
+	  
+  and add precision (15) and scale (13) in the migration file
+  
+	  add_column :sites, :latitude, :decimal, precision: 15, scale: 13
+      add_column :sites, :longitude, :decimal, precision: 15, scale: 13
+
+  or (directly)  
+	  $ rails g scaffold Site name:string description:text longitude:decimal{15.13} latitude:decimal{15.13}
       invoke  active_record
       create    db/migrate/20181223003131_create_sites.rb
       create    app/models/site.rb
